@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Sistema de validação de ingressos para Carnaval CA Home 2026">
+    <meta name="theme-color" content="#2F4538">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CA Validador">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='100' fill='%232F4538'/%3E%3Ccircle cx='100' cy='100' r='90' fill='white'/%3E%3Ctext x='100' y='130' font-size='80' font-weight='bold' fill='%232F4538' text-anchor='middle' font-family='Arial'%3ECA%3C/text%3E%3C/svg%3E">
+    <title>CA HOME - Validador | Carnaval 2026</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2F4538 0%, #1a2620 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: white;
+            overflow-x: hidden;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(201, 163, 98, 0.15);
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .carnival-faces { 
+            font-size: 32px; 
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .logo {
+            background: white;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            color: #2F4538;
+            border: 4px solid #C9A362;
+            box-shadow: 0 4px 20px rgba(201, 163, 98, 0.5);
+        }
+        h1 { 
+            color: #C9A362; 
+            font-size: 28px; 
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .subtitle { 
+            color: rgba(255, 255, 255, 0.9); 
+            font-size: 16px; 
+        }
+        .stats {
+            background: rgba(201, 163, 98, 0.2);
+            border: 2px solid #C9A362;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            transition: transform 0.3s;
+        }
+        .stat-item:active {
+            transform: scale(0.95);
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #C9A362;
+        }
+        .stat-label {
+            font-size: 12px;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .tab:active {
+            transform: scale(0.98);
+        }
+        .tab.active {
+            background: rgba(201, 163, 98, 0.3);
+            border-color: #C9A362;
+            color: #C9A362;
+            box-shadow: 0 4px 15px rgba(201, 163, 98, 0.3);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        #reader {
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #000;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #reader video {
+            border-radius: 15px;
+            width: 100% !important;
+            height: auto !important;
+        }
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #C9A362 0%, #d4b376 100%);
+            color: #2F4538;
+        }
+        .btn-secondary {
+            background: rgba(244, 67, 54, 0.8);
+            color: white;
+        }
+        .camera-status {
+            text-align: center;
+            padding: 15px;
+            background: rgba(201, 163, 98, 0.15);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            border: 2px solid rgba(201, 163, 98, 0.3);
+        }
+        input {
+            width: 100%;
+            padding: 18px;
+            border: 3px solid rgba(201, 163, 98, 0.4);
+            border-radius: 12px;
+            font-size: 22px;
+            text-transform: uppercase;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            color: #2F4538;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #C9A362;
+            box-shadow: 0 0 15px rgba(201, 163, 98, 0.5);
+        }
+        .result {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            display: none;
+            animation: slideIn 0.5s;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result.valid {
+            background: rgba(76, 175, 80, 0.3);
+            border: 4px solid #4CAF50;
+            color: #4CAF50;
+            display: block;
+        }
+        .result.invalid {
+            background: rgba(244, 67, 54, 0.3);
+            border: 4px solid #f44336;
+            color: #f44336;
+            display: block;
+        }
+        .result.used {
+            background: rgba(255, 152, 0, 0.3);
+            border: 4px solid #FF9800;
+            color: #FF9800;
+            display: block;
+        }
+        .result-icon { 
+            font-size: 60px; 
+            margin-bottom: 15px;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .result-text { font-size: 24px; margin-bottom: 10px; }
+        
+        .instrucoes {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 1px solid rgba(201, 163, 98, 0.3);
+        }
+        .instrucoes h3 {
+            color: #C9A362;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .instrucoes ul {
+            list-style: none;
+            padding: 0;
+        }
+        .instrucoes li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .instrucoes li:last-child {
+            border-bottom: none;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .status-verde {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+        .status-vermelho {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+        .status-laranja {
+            background: rgba(255, 152, 0, 0.3);
+            color: #FF9800;
+            border: 1px solid #FF9800;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="carnival-faces">🎭 🎉 🎊</div>
+            <div class="logo">CA</div>
+            <h1>CA HOME</h1>
+            <div class="subtitle">Validador Oficial • Carnaval 2026</div>
+        </div>
+        
+        <div class="stats">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalIngressos">515</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="validados">0</div>
+                    <div class="stat-label">Validados</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="disponiveis">515</div>
+                    <div class="stat-label">Disponíveis</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('qr')">📷 Scanner QR</div>
+            <div class="tab" onclick="switchTab('manual')">⌨️ Código Manual</div>
+        </div>
+        
+        <div id="tab-qr" class="tab-content active">
+            <div class="card">
+                <div class="camera-status" id="cameraStatus">
+                    📷 Toque em "Iniciar Scanner" para começar
+                </div>
+                <div id="reader"></div>
+                <button class="btn btn-primary" id="startBtn" onclick="startScanning()">
+                    📷 INICIAR SCANNER
+                </button>
+                <button class="btn btn-secondary" id="stopBtn" onclick="stopScanning()" style="display: none;">
+                    ⏹️ PARAR SCANNER
+                </button>
+            </div>
+        </div>
+        
+        <div id="tab-manual" class="tab-content">
+            <div class="card">
+                <input type="text" id="codigoInput" placeholder="DIGITE O CÓDIGO" maxlength="8" autocomplete="off">
+                <button class="btn btn-primary" onclick="validarCodigoManual()">
+                    🔍 VALIDAR INGRESSO
+                </button>
+            </div>
+        </div>
+        
+        <div id="resultado" class="result"></div>
+        
+        <!-- Instruções de Uso -->
+        <div class="instrucoes">
+            <h3>📋 Como Usar o Validador</h3>
+            <ul>
+                <li><strong>🎥 Scanner QR Code:</strong> Toque em "Iniciar Scanner", permita o acesso à câmera e aponte para o QR Code do ingresso. A leitura é automática!</li>
+                <li><strong>⌨️ Validação Manual:</strong> Digite o código de 8 caracteres manualmente e toque em "Validar Ingresso".</li>
+                <li><strong>Status Verde</strong> <span class="status-badge status-verde">✅ VÁLIDO</span>: Ingresso liberado para entrada!</li>
+                <li><strong>Status Vermelho</strong> <span class="status-badge status-vermelho">❌ INVÁLIDO</span>: Código não existe no sistema.</li>
+                <li><strong>Status Laranja</strong> <span class="status-badge status-laranja">⚠️ JÁ USADO</span>: Este ingresso já foi validado anteriormente.</li>
+                <li><strong>💾 Modo Offline:</strong> Após a primeira abertura, o validador funciona 100% offline! Ideal para locais sem internet.</li>
+                <li><strong>⚠️ Atenção:</strong> Cada código é único e só pode ser validado UMA vez. Verifique sempre antes de liberar a entrada!</li>
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>🎭 CA HOME • Carnaval 2026 🎭</p>
+            <p>14 de Fevereiro de 2026 • 22:00h</p>
+            <p>Clube de Campo Álvaro Brito - Olímpia/SP</p>
+            <p style="margin-top: 10px; opacity: 0.5;">v2.0 • Sistema de Validação</p>
+        </div>
+    </div>
+    
+    <!-- Carregando biblioteca html5-qrcode da CDN mais recente -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    
+    <script>
+        // Base de dados completa com 500 ingressos
+        const ingressosDB = {
+            "MYFBHFQX": { numero: "1", usado: false },
+            "A1MR9AA4": { numero: "2", usado: false },
+            "H2XZD1P6": { numero: "3", usado: false },
+            "R0KZP7WR": { numero: "4", usado: false },
+            "9QA2X0YP": { numero: "5", usado: false },
+            "7EJ5FAZC": { numero: "6", usado: false },
+            "1L45KQG1": { numero: "7", usado: false },
+            "HW06J26W": { numero: "8", usado: false },
+            "NS75C08A": { numero: "9", usado: false },
+            "DYHQU6L7": { numero: "10", usado: false },
+            "TVWSV84L": { numero: "11", usado: false },
+            "G3I8WQX8": { numero: "12", usado: false },
+            "IXGNF9X5": { numero: "13", usado: false },
+            "BGYM1HEU": { numero: "14", usado: false },
+            "GH1JP4QI": { numero: "15", usado: false },
+            "8NRFK2SQ": { numero: "16", usado: false },
+            "EIDMPY4Z": { numero: "17", usado: false },
+            "4EFE1F99": { numero: "18", usado: false },
+            "J1CS8NTA": { numero: "19", usado: false },
+            "7T3A2PJG": { numero: "20", usado: false },
+            "J3KBGRYR": { numero: "21", usado: false },
+            "ZHA2TR70": { numero: "22", usado: false },
+            "2UV2RV0K": { numero: "23", usado: false },
+            "7U4Z8K0P": { numero: "24", usado: false },
+            "HBOFPW5G": { numero: "25", usado: false },
+            "UEWNZCQI": { numero: "26", usado: false },
+            "SM2V0ZDJ": { numero: "27", usado: false },
+            "H0VXSWHR": { numero: "28", usado: false },
+            "R985462T": { numero: "29", usado: false },
+            "QK1BYKHQ": { numero: "30", usado: false },
+            "2H73TY3T": { numero: "31", usado: false },
+            "N8HDQTI4": { numero: "32", usado: false },
+            "R8UZYURE": { numero: "33", usado: false },
+            "THT61TOX": { numero: "34", usado: false },
+            "GBYQANQB": { numero: "35", usado: false },
+            "39OR0W7G": { numero: "36", usado: false },
+            "EWBYNMCA": { numero: "37", usado: false },
+            "UD7FPIO7": { numero: "38", usado: false },
+            "A66NV8Q6": { numero: "39", usado: false },
+            "N5WC1OJP": { numero: "40", usado: false },
+            "2L9S8KE0": { numero: "41", usado: false },
+            "F63R37HT": { numero: "42", usado: false },
+            "XCK3K4T5": { numero: "43", usado: false },
+            "3BQFDR4F": { numero: "44", usado: false },
+            "869VFUD8": { numero: "45", usado: false },
+            "OLEKFBXC": { numero: "46", usado: false },
+            "E49OI187": { numero: "47", usado: false },
+            "HVTMPQVT": { numero: "48", usado: false },
+            "7KF0FMWP": { numero: "49", usado: false },
+            "6OMRHHLK": { numero: "50", usado: false },
+            "3J8HY7Y5": { numero: "51", usado: false },
+            "WEPTPFVV": { numero: "52", usado: false },
+            "P5CUL007": { numero: "53", usado: false },
+            "EL80AP4P": { numero: "54", usado: false },
+            "P2G3KG6L": { numero: "55", usado: false },
+            "ABTB91GK": { numero: "56", usado: false },
+            "6YZK0TX6": { numero: "57", usado: false },
+            "BWYCNF1L": { numero: "58", usado: false },
+            "C09C55UN": { numero: "59", usado: false },
+            "KB98MKBZ": { numero: "60", usado: false },
+            "LHSU4VRA": { numero: "61", usado: false },
+            "ROO0B4RA": { numero: "62", usado: false },
+            "70AFG930": { numero: "63", usado: false },
+            "F87OZ4DW": { numero: "64", usado: false },
+            "PX9L3PPU": { numero: "65", usado: false },
+            "4CAHFCUL": { numero: "66", usado: false },
+            "BNIAGLWF": { numero: "67", usado: false },
+            "T5WBLHOT": { numero: "68", usado: false },
+            "PLV2Q30A": { numero: "69", usado: false },
+            "3J4K3ADO": { numero: "70", usado: false },
+            "EMO8OMFL": { numero: "71", usado: false },
+            "NJEA09C9": { numero: "72", usado: false },
+            "QX9R49G6": { numero: "73", usado: false },
+            "9DPWYKO1": { numero: "74", usado: false },
+            "DCL50OKN": { numero: "75", usado: false },
+            "UALOVQ9W": { numero: "76", usado: false },
+            "EEW5CWA5": { numero: "77", usado: false },
+            "43LNJOX1": { numero: "78", usado: false },
+            "30O6SXE7": { numero: "79", usado: false },
+            "4I9TT1IL": { numero: "80", usado: false },
+            "O5CPVQWI": { numero: "81", usado: false },
+            "V9ZNUNCT": { numero: "82", usado: false },
+            "IDISOP9Y": { numero: "83", usado: false },
+            "NBYA3QV3": { numero: "84", usado: false },
+            "LDYKW7OZ": { numero: "85", usado: false },
+            "QLS4SBB9": { numero: "86", usado: false },
+            "1S013WMT": { numero: "87", usado: false },
+            "47DUM0RZ": { numero: "88", usado: false },
+            "JQSP8UHJ": { numero: "89", usado: false },
+            "1BSN340T": { numero: "90", usado: false },
+            "6XHMUUL8": { numero: "91", usado: false },
+            "VI6459QD": { numero: "92", usado: false },
+            "G1C83ZFK": { numero: "93", usado: false },
+            "PS22AJQ4": { numero: "94", usado: false },
+            "8FNYE4A2": { numero: "95", usado: false },
+            "KBAD8I27": { numero: "96", usado: false },
+            "U9QV9Q3A": { numero: "97", usado: false },
+            "PJWE803I": { numero: "98", usado: false },
+            "F0TAXDT4": { numero: "99", usado: false },
+            "SZ1TC3N0": { numero: "100", usado: false },
+            "PVXFC830": { numero: "101", usado: false },
+            "5WPR01N8": { numero: "102", usado: false },
+            "2LLDJ8QT": { numero: "103", usado: false },
+            "2N0ZCR4B": { numero: "104", usado: false },
+            "1Y6IT963": { numero: "105", usado: false },
+            "K5YPJJSY": { numero: "106", usado: false },
+            "T592Y8A6": { numero: "107", usado: false },
+            "UJYHEPG6": { numero: "108", usado: false },
+            "IYJHBCT3": { numero: "109", usado: false },
+            "ZBIRMJIB": { numero: "110", usado: false },
+            "UAK8SG44": { numero: "111", usado: false },
+            "7XF43WO3": { numero: "112", usado: false },
+            "V88EAZ8F": { numero: "113", usado: false },
+            "P1JYK0ON": { numero: "114", usado: false },
+            "265R4T8S": { numero: "115", usado: false },
+            "XD1207RC": { numero: "116", usado: false },
+            "BBNRTKG2": { numero: "117", usado: false },
+            "7W0ZZC7Y": { numero: "118", usado: false },
+            "SG5MWRAM": { numero: "119", usado: false },
+            "T5KTNUYI": { numero: "120", usado: false },
+            "7S1WLL8P": { numero: "121", usado: false },
+            "SVL60SR9": { numero: "122", usado: false },
+            "YMZV8MP0": { numero: "123", usado: false },
+            "SLCRGBS7": { numero: "124", usado: false },
+            "15P4DDRS": { numero: "125", usado: false },
+            "1D9YMTKC": { numero: "126", usado: false },
+            "NMKWNPDH": { numero: "127", usado: false },
+            "61GRCNU1": { numero: "128", usado: false },
+            "PGPZK2X6": { numero: "129", usado: false },
+            "SDBUVP9D": { numero: "130", usado: false },
+            "DLVNB351": { numero: "131", usado: false },
+            "SOW7Q8I6": { numero: "132", usado: false },
+            "JA99S77I": { numero: "133", usado: false },
+            "8VD7Y35Y": { numero: "134", usado: false },
+            "MTEMRNV3": { numero: "135", usado: false },
+            "TH11S4DM": { numero: "136", usado: false },
+            "JT801YRI": { numero: "137", usado: false },
+            "JKX6JOVK": { numero: "138", usado: false },
+            "YETCWNKF": { numero: "139", usado: false },
+            "CD7QY2JM": { numero: "140", usado: false },
+            "XDYZ94BZ": { numero: "141", usado: false },
+            "T5LN7I9N": { numero: "142", usado: false },
+            "VEKWXBHO": { numero: "143", usado: false },
+            "437CHJ0G": { numero: "144", usado: false },
+            "XXNAS5CM": { numero: "145", usado: false },
+            "UUJ2TW9Q": { numero: "146", usado: false },
+            "XJFW5ZMD": { numero: "147", usado: false },
+            "Q1Q9DVWV": { numero: "148", usado: false },
+            "X1CMWMIL": { numero: "149", usado: false },
+            "20Z9NNOS": { numero: "150", usado: false },
+            "NFIW5V9V": { numero: "151", usado: false },
+            "1ZGAFMCB": { numero: "152", usado: false },
+            "GRA77D44": { numero: "153", usado: false },
+            "RPDQ9ZQJ": { numero: "154", usado: false },
+            "41TYWIPV": { numero: "155", usado: false },
+            "L81CW30W": { numero: "156", usado: false },
+            "4NQ37MZ2": { numero: "157", usado: false },
+            "91TOU5RK": { numero: "158", usado: false },
+            "JMBRFKI0": { numero: "159", usado: false },
+            "88Z2OPZC": { numero: "160", usado: false },
+            "X27OZS9W": { numero: "161", usado: false },
+            "9BUXHCOE": { numero: "162", usado: false },
+            "569OC0VX": { numero: "163", usado: false },
+            "JA4W6HBZ": { numero: "164", usado: false },
+            "UUBCWD8U": { numero: "165", usado: false },
+            "HSM1QM0R": { numero: "166", usado: false },
+            "Q5UJHC96": { numero: "167", usado: false },
+            "E562AJAJ": { numero: "168", usado: false },
+            "J92W0DAJ": { numero: "169", usado: false },
+            "XVMQG7W6": { numero: "170", usado: false },
+            "KPP6A70I": { numero: "171", usado: false },
+            "M20ZBBMZ": { numero: "172", usado: false },
+            "M2A5G0GF": { numero: "173", usado: false },
+            "T4YD348I": { numero: "174", usado: false },
+            "PK161N5A": { numero: "175", usado: false },
+            "2KVXR6F5": { numero: "176", usado: false },
+            "I333WWLE": { numero: "177", usado: false },
+            "A8I7BQBZ": { numero: "178", usado: false },
+            "P1QCNKY0": { numero: "179", usado: false },
+            "ZJ1TA61G": { numero: "180", usado: false },
+            "MMKEY3LD": { numero: "181", usado: false },
+            "VQ7VPCAZ": { numero: "182", usado: false },
+            "6EFNAGDZ": { numero: "183", usado: false },
+            "GQB9HYF2": { numero: "184", usado: false },
+            "WGOLM718": { numero: "185", usado: false },
+            "PZ528GRP": { numero: "186", usado: false },
+            "I30CX63P": { numero: "187", usado: false },
+            "E7W8L99N": { numero: "188", usado: false },
+            "7MJEKQ9G": { numero: "189", usado: false },
+            "4KAWB1A2": { numero: "190", usado: false },
+            "8TFU13OW": { numero: "191", usado: false },
+            "8929OU61": { numero: "192", usado: false },
+            "VC088PMP": { numero: "193", usado: false },
+            "NUGH3ZWN": { numero: "194", usado: false },
+            "H78ARYVR": { numero: "195", usado: false },
+            "US0KVDK8": { numero: "196", usado: false },
+            "0MAM1D85": { numero: "197", usado: false },
+            "VOTEKIU9": { numero: "198", usado: false },
+            "PQJ0M3T4": { numero: "199", usado: false },
+            "OZCT6VAY": { numero: "200", usado: false },
+            "8B10MC7N": { numero: "201", usado: false },
+            "6MSOBQLG": { numero: "202", usado: false },
+            "N5EJ69SG": { numero: "203", usado: false },
+            "1KRZVO5U": { numero: "204", usado: false },
+            "FOMRDNQU": { numero: "205", usado: false },
+            "D0C4YW17": { numero: "206", usado: false },
+            "I4OBARPJ": { numero: "207", usado: false },
+            "C30POJ5X": { numero: "208", usado: false },
+            "RWIBC82E": { numero: "209", usado: false },
+            "7BNJ71J0": { numero: "210", usado: false },
+            "IXXUS6BJ": { numero: "211", usado: false },
+            "PCVX6Y1A": { numero: "212", usado: false },
+            "IOKS0EN5": { numero: "213", usado: false },
+            "ATJWS57P": { numero: "214", usado: false },
+            "FBBUS5WV": { numero: "215", usado: false },
+            "NEDIGU49": { numero: "216", usado: false },
+            "AVFEAFY8": { numero: "217", usado: false },
+            "ATA6RC0O": { numero: "218", usado: false },
+            "ZIKMPV4R": { numero: "219", usado: false },
+            "QMYOKTTP": { numero: "220", usado: false },
+            "AKQ38DSQ": { numero: "221", usado: false },
+            "ZQKGE5U4": { numero: "222", usado: false },
+            "CKJ042TE": { numero: "223", usado: false },
+            "S9XEOT74": { numero: "224", usado: false },
+            "J483ZEQR": { numero: "225", usado: false },
+            "AJITQDC7": { numero: "226", usado: false },
+            "0ZKX6HTL": { numero: "227", usado: false },
+            "AQZMDKEM": { numero: "228", usado: false },
+            "Y0VM8J71": { numero: "229", usado: false },
+            "ADEXVBW0": { numero: "230", usado: false },
+            "3GNQTDZD": { numero: "231", usado: false },
+            "KETPZBWH": { numero: "232", usado: false },
+            "ZYH486J6": { numero: "233", usado: false },
+            "FSCK3F6X": { numero: "234", usado: false },
+            "GMUI4OQG": { numero: "235", usado: false },
+            "B8T20XFW": { numero: "236", usado: false },
+            "E4GETC0F": { numero: "237", usado: false },
+            "U1DVQMRW": { numero: "238", usado: false },
+            "NLDE1D9C": { numero: "239", usado: false },
+            "8I5IRV3W": { numero: "240", usado: false },
+            "IG17C5M0": { numero: "241", usado: false },
+            "BPZSQ7E9": { numero: "242", usado: false },
+            "1AMWU7FZ": { numero: "243", usado: false },
+            "183JU2ZG": { numero: "244", usado: false },
+            "5HF73ZUZ": { numero: "245", usado: false },
+            "B26EYYAX": { numero: "246", usado: false },
+            "TTUGWIB4": { numero: "247", usado: false },
+            "CJCA23D7": { numero: "248", usado: false },
+            "QB4LPS4A": { numero: "249", usado: false },
+            "ZID9338E": { numero: "250", usado: false },
+            "KH0SDS4Y": { numero: "251", usado: false },
+            "VFPQA88G": { numero: "252", usado: false },
+            "AAZ2LBHX": { numero: "253", usado: false },
+            "PE2FULVL": { numero: "254", usado: false },
+            "FTDHK20G": { numero: "255", usado: false },
+            "MVNRQI2L": { numero: "256", usado: false },
+            "AEI0ANMY": { numero: "257", usado: false },
+            "U4LO28U7": { numero: "258", usado: false },
+            "EUDJLKWI": { numero: "259", usado: false },
+            "4JPX4B85": { numero: "260", usado: false },
+            "6YY47PE0": { numero: "261", usado: false },
+            "O2WFEC3H": { numero: "262", usado: false },
+            "63RCQ7S7": { numero: "263", usado: false },
+            "EJLMZ5R8": { numero: "264", usado: false },
+            "VNP24UUK": { numero: "265", usado: false },
+            "C4DB26LP": { numero: "266", usado: false },
+            "AFSMA9VE": { numero: "267", usado: false },
+            "RGOF9TKW": { numero: "268", usado: false },
+            "3QAKGFUC": { numero: "269", usado: false },
+            "G1QJRRCY": { numero: "270", usado: false },
+            "SOUXFBV2": { numero: "271", usado: false },
+            "LPQP8XCV": { numero: "272", usado: false },
+            "S10U6VLP": { numero: "273", usado: false },
+            "6TJSK1FR": { numero: "274", usado: false },
+            "2F4R33GY": { numero: "275", usado: false },
+            "OKKJISND": { numero: "276", usado: false },
+            "WEI2E7MS": { numero: "277", usado: false },
+            "FFR6JNOX": { numero: "278", usado: false },
+            "RLCXS6XO": { numero: "279", usado: false },
+            "WDOOX9QY": { numero: "280", usado: false },
+            "FY05EFJD": { numero: "281", usado: false },
+            "5IWNFWQ0": { numero: "282", usado: false },
+            "E8ODDMHR": { numero: "283", usado: false },
+            "3BAUSHLE": { numero: "284", usado: false },
+            "45C7CHD8": { numero: "285", usado: false },
+            "77DMYF3L": { numero: "286", usado: false },
+            "XHRFYP7Y": { numero: "287", usado: false },
+            "R1AAZMH1": { numero: "288", usado: false },
+            "H0NZF2VE": { numero: "289", usado: false },
+            "F7KI6GCQ": { numero: "290", usado: false },
+            "CK6BOH7I": { numero: "291", usado: false },
+            "BSKH0K4N": { numero: "292", usado: false },
+            "5OBJF5T5": { numero: "293", usado: false },
+            "3QPV963A": { numero: "294", usado: false },
+            "Z7OI619Y": { numero: "295", usado: false },
+            "1GCBK3DJ": { numero: "296", usado: false },
+            "4URRZOT2": { numero: "297", usado: false },
+            "9UCQJEWV": { numero: "298", usado: false },
+            "F7L80QKU": { numero: "299", usado: false },
+            "ZY2DZW1L": { numero: "300", usado: false },
+            "GOQJ77K3": { numero: "301", usado: false },
+            "XJD1L9I0": { numero: "302", usado: false },
+            "8LL8DSBO": { numero: "303", usado: false },
+            "8XNYPEHM": { numero: "304", usado: false },
+            "GZG4L6LZ": { numero: "305", usado: false },
+            "QN3DU5U7": { numero: "306", usado: false },
+            "E6MOYIKA": { numero: "307", usado: false },
+            "BI48QXRS": { numero: "308", usado: false },
+            "3KSEUC4X": { numero: "309", usado: false },
+            "HGOUODNW": { numero: "310", usado: false },
+            "ALC4A47R": { numero: "311", usado: false },
+            "L0SJP73Q": { numero: "312", usado: false },
+            "286YSZA4": { numero: "313", usado: false },
+            "UCK140X9": { numero: "314", usado: false },
+            "WC7IRF9L": { numero: "315", usado: false },
+            "L44HUA9Z": { numero: "316", usado: false },
+            "7L1SLLDA": { numero: "317", usado: false },
+            "2ZHFK3AH": { numero: "318", usado: false },
+            "PEZTQWO6": { numero: "319", usado: false },
+            "LP5I0XHN": { numero: "320", usado: false },
+            "LHAZQOVK": { numero: "321", usado: false },
+            "WI9UM6HT": { numero: "322", usado: false },
+            "BM5PWYZB": { numero: "323", usado: false },
+            "TCWWQTMT": { numero: "324", usado: false },
+            "CEJSJDDI": { numero: "325", usado: false },
+            "DVV66ZRH": { numero: "326", usado: false },
+            "M9WOKUA1": { numero: "327", usado: false },
+            "M02UASMF": { numero: "328", usado: false },
+            "IXXBI47P": { numero: "329", usado: false },
+            "6RR1PG3A": { numero: "330", usado: false },
+            "3I322J6R": { numero: "331", usado: false },
+            "DAHAY6HB": { numero: "332", usado: false },
+            "36N7C0ZF": { numero: "333", usado: false },
+            "AVNB8L16": { numero: "334", usado: false },
+            "3UJ0CBQL": { numero: "335", usado: false },
+            "9DCT8MMA": { numero: "336", usado: false },
+            "USY9JFG3": { numero: "337", usado: false },
+            "36C3KJ4Q": { numero: "338", usado: false },
+            "61PHO5BM": { numero: "339", usado: false },
+            "DPGWSG5S": { numero: "340", usado: false },
+            "KE5W9OSK": { numero: "341", usado: false },
+            "5KJI1XTE": { numero: "342", usado: false },
+            "4OE727OP": { numero: "343", usado: false },
+            "K85MTZRX": { numero: "344", usado: false },
+            "MOSVPFCQ": { numero: "345", usado: false },
+            "U90UAZ23": { numero: "346", usado: false },
+            "X3K5W0DU": { numero: "347", usado: false },
+            "2QWP5P7P": { numero: "348", usado: false },
+            "97BXESAR": { numero: "349", usado: false },
+            "7T3TD0FE": { numero: "350", usado: false },
+            "0EUP5ULV": { numero: "351", usado: false },
+            "S8JV9X7M": { numero: "352", usado: false },
+            "1YE3KD88": { numero: "353", usado: false },
+            "0LGVEK11": { numero: "354", usado: false },
+            "R3BXIUUC": { numero: "355", usado: false },
+            "0I0V2USL": { numero: "356", usado: false },
+            "VSFDVLUZ": { numero: "357", usado: false },
+            "TAV38D14": { numero: "358", usado: false },
+            "MYSZPRDJ": { numero: "359", usado: false },
+            "AGULELPP": { numero: "360", usado: false },
+            "3H5GEERT": { numero: "361", usado: false },
+            "IYME7LSH": { numero: "362", usado: false },
+            "X5C56CRJ": { numero: "363", usado: false },
+            "L92KYYBZ": { numero: "364", usado: false },
+            "9CTODJEO": { numero: "365", usado: false },
+            "V7PI7I8I": { numero: "366", usado: false },
+            "92DAPGX5": { numero: "367", usado: false },
+            "C4XGXJ5V": { numero: "368", usado: false },
+            "DSY1FMFZ": { numero: "369", usado: false },
+            "DCUY9JRS": { numero: "370", usado: false },
+            "PP535ICC": { numero: "371", usado: false },
+            "GU9T3YCQ": { numero: "372", usado: false },
+            "7DSJNVYX": { numero: "373", usado: false },
+            "26A6GX0M": { numero: "374", usado: false },
+            "TLGVB4UO": { numero: "375", usado: false },
+            "XD9WNTC8": { numero: "376", usado: false },
+            "BLFVT06A": { numero: "377", usado: false },
+            "45G2XXA7": { numero: "378", usado: false },
+            "Q1WRBMPT": { numero: "379", usado: false },
+            "G9OLH103": { numero: "380", usado: false },
+            "5WF3BP4J": { numero: "381", usado: false },
+            "NQ26YNUA": { numero: "382", usado: false },
+            "C4JSENN7": { numero: "383", usado: false },
+            "HRF2C6US": { numero: "384", usado: false },
+            "QT1MYA8A": { numero: "385", usado: false },
+            "2XCZ1E5W": { numero: "386", usado: false },
+            "O3LCICUH": { numero: "387", usado: false },
+            "OTWMLA0Y": { numero: "388", usado: false },
+            "Y1NKXEJH": { numero: "389", usado: false },
+            "5WZH7A0O": { numero: "390", usado: false },
+            "186F30Z2": { numero: "391", usado: false },
+            "9YROSGBQ": { numero: "392", usado: false },
+            "U0GLXG54": { numero: "393", usado: false },
+            "BHWLYSP6": { numero: "394", usado: false },
+            "ZYZLBF0S": { numero: "395", usado: false },
+            "5CP3YZVM": { numero: "396", usado: false },
+            "3M52K95G": { numero: "397", usado: false },
+            "UQ9VA15O": { numero: "398", usado: false },
+            "53M3XOWG": { numero: "399", usado: false },
+            "8TJ506UU": { numero: "400", usado: false },
+            "CAFM0RFA": { numero: "401", usado: false },
+            "1S4WWA70": { numero: "402", usado: false },
+            "XZ8W5OF2": { numero: "403", usado: false },
+            "DWNKK6BK": { numero: "404", usado: false },
+            "4PC3XQWA": { numero: "405", usado: false },
+            "UHS3933U": { numero: "406", usado: false },
+            "9DYQ8QJN": { numero: "407", usado: false },
+            "N3WXOC6P": { numero: "408", usado: false },
+            "ESSV7FJ4": { numero: "409", usado: false },
+            "FM4V2T92": { numero: "410", usado: false },
+            "M8GWZJ0F": { numero: "411", usado: false },
+            "HE4QGKQ5": { numero: "412", usado: false },
+            "IR5N82C8": { numero: "413", usado: false },
+            "NLGHPPID": { numero: "414", usado: false },
+            "Z6EX2YCT": { numero: "415", usado: false },
+            "W5WY4GNT": { numero: "416", usado: false },
+            "ICKJYN1P": { numero: "417", usado: false },
+            "M64984GZ": { numero: "418", usado: false },
+            "66330SOH": { numero: "419", usado: false },
+            "IGB1DY8N": { numero: "420", usado: false },
+            "CLBGYPNW": { numero: "421", usado: false },
+            "KLCB6NOB": { numero: "422", usado: false },
+            "PUKS9B0I": { numero: "423", usado: false },
+            "AB1E8XW4": { numero: "424", usado: false },
+            "S90EJSOE": { numero: "425", usado: false },
+            "2S3BAGHI": { numero: "426", usado: false },
+            "H2BFRP12": { numero: "427", usado: false },
+            "CVAYUGXH": { numero: "428", usado: false },
+            "EYMGUB8R": { numero: "429", usado: false },
+            "VFSZ1O36": { numero: "430", usado: false },
+            "QEJICOWX": { numero: "431", usado: false },
+            "G3G6Z28H": { numero: "432", usado: false },
+            "BK8JSLBC": { numero: "433", usado: false },
+            "AGAUNL3D": { numero: "434", usado: false },
+            "PS4IA3MX": { numero: "435", usado: false },
+            "MB75ROIW": { numero: "436", usado: false },
+            "DXZJI2L2": { numero: "437", usado: false },
+            "UQ1T76TE": { numero: "438", usado: false },
+            "RDOIF3OW": { numero: "439", usado: false },
+            "1LJYMV3R": { numero: "440", usado: false },
+            "WC8TD7B7": { numero: "441", usado: false },
+            "WCKHZWSN": { numero: "442", usado: false },
+            "KH5DM96F": { numero: "443", usado: false },
+            "6KIQH2LU": { numero: "444", usado: false },
+            "K4W4MSM5": { numero: "445", usado: false },
+            "KBRJFZLA": { numero: "446", usado: false },
+            "67O9P641": { numero: "447", usado: false },
+            "ZW3M6C0K": { numero: "448", usado: false },
+            "7JTFQJ4C": { numero: "449", usado: false },
+            "BJPSZ2QA": { numero: "450", usado: false },
+            "DK6PUMJ7": { numero: "451", usado: false },
+            "TS2RU60Q": { numero: "452", usado: false },
+            "O4M565HX": { numero: "453", usado: false },
+            "9JY3S8OM": { numero: "454", usado: false },
+            "J33YJOMW": { numero: "455", usado: false },
+            "U4082UE5": { numero: "456", usado: false },
+            "ZB8B6PE4": { numero: "457", usado: false },
+            "6RIA2ADZ": { numero: "458", usado: false },
+            "B7Y8UKBQ": { numero: "459", usado: false },
+            "03TUM1BR": { numero: "460", usado: false },
+            "J40ZKKC2": { numero: "461", usado: false },
+            "1DY4ISJ4": { numero: "462", usado: false },
+            "MYISLQO7": { numero: "463", usado: false },
+            "NGNI399Y": { numero: "464", usado: false },
+            "FOYUY8EA": { numero: "465", usado: false },
+            "CUXONNFX": { numero: "466", usado: false },
+            "J2AHFC3P": { numero: "467", usado: false },
+            "M8NXVGRL": { numero: "468", usado: false },
+            "W3G4T9MG": { numero: "469", usado: false },
+            "Y6Y58MIS": { numero: "470", usado: false },
+            "JPLAAB91": { numero: "471", usado: false },
+            "WVEP92OO": { numero: "472", usado: false },
+            "49OYVUKX": { numero: "473", usado: false },
+            "86TYNXPL": { numero: "474", usado: false },
+            "OZAANJFT": { numero: "475", usado: false },
+            "LY3337HT": { numero: "476", usado: false },
+            "TWL7HI3J": { numero: "477", usado: false },
+            "05AT62MZ": { numero: "478", usado: false },
+            "5NZ1UC6Z": { numero: "479", usado: false },
+            "T3TYZR7B": { numero: "480", usado: false },
+            "G4GWPCOL": { numero: "481", usado: false },
+            "TNDEMCN2": { numero: "482", usado: false },
+            "D918Z12O": { numero: "483", usado: false },
+            "Y2B6UXLW": { numero: "484", usado: false },
+            "N6VNKANY": { numero: "485", usado: false },
+            "C6V6XYLG": { numero: "486", usado: false },
+            "EZ8GATEC": { numero: "487", usado: false },
+            "K6195OQV": { numero: "488", usado: false },
+            "B9SKAG2Y": { numero: "489", usado: false },
+            "ROAZQU9S": { numero: "490", usado: false },
+            "CTL2OPXC": { numero: "491", usado: false },
+            "FCAOWW4X": { numero: "492", usado: false },
+            "VMHZXWGP": { numero: "493", usado: false },
+            "EHMEVKRB": { numero: "494", usado: false },
+            "C240Q4V0": { numero: "495", usado: false },
+            "9PKN3DUV": { numero: "496", usado: false },
+            "4V3QIW5J": { numero: "497", usado: false },
+            "3R1R51TD": { numero: "498", usado: false },
+            "551EHLKH": { numero: "499", usado: false },
+            "VYED9NYT": { numero: "500", usado: false },
+            
+            // ===== 15 CORTESIAS VIP =====
+            "0V04RU52": { numero: "C001", usado: false, tipo: "CORTESIA" },
+            "AX4OCNTP": { numero: "C002", usado: false, tipo: "CORTESIA" },
+            "NN5E18TJ": { numero: "C003", usado: false, tipo: "CORTESIA" },
+            "SZMTDFW8": { numero: "C004", usado: false, tipo: "CORTESIA" },
+            "TFFIN8RN": { numero: "C005", usado: false, tipo: "CORTESIA" },
+            "FNQESFYI": { numero: "C006", usado: false, tipo: "CORTESIA" },
+            "91GS5T13": { numero: "C007", usado: false, tipo: "CORTESIA" },
+            "4XBCB7NX": { numero: "C008", usado: false, tipo: "CORTESIA" },
+            "Z3JLK5E0": { numero: "C009", usado: false, tipo: "CORTESIA" },
+            "3WRZAV51": { numero: "C010", usado: false, tipo: "CORTESIA" },
+            "ZH0KJVWP": { numero: "C011", usado: false, tipo: "CORTESIA" },
+            "HTGHYEV3": { numero: "C012", usado: false, tipo: "CORTESIA" },
+            "4F192A5I": { numero: "C013", usado: false, tipo: "CORTESIA" },
+            "K9KWOYRQ": { numero: "C014", usado: false, tipo: "CORTESIA" },
+            "54P3D36G": { numero: "C015", usado: false, tipo: "CORTESIA" }
+        };
+
+        // Variáveis globais
+        let stats = { total: 515, validados: 0, disponiveis: 515 };
+        let html5QrCode = null;
+        let isScanning = false;
+        
+        // Função para trocar de aba
+        function switchTab(tab) {
+            if (isScanning) {
+                stopScanning();
+            }
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'qr') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('tab-qr').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('tab-manual').classList.add('active');
+                setTimeout(() => {
+                    document.getElementById('codigoInput').focus();
+                }, 300);
+            }
+            
+            // Limpar resultado anterior
+            document.getElementById('resultado').className = 'result';
+        }
+        
+        // Função para iniciar o scanner
+        async function startScanning() {
+            const status = document.getElementById('cameraStatus');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            try {
+                status.textContent = '📷 Solicitando acesso à câmera...';
+                status.style.background = 'rgba(255, 152, 0, 0.2)';
+                
+                // Criar nova instância do scanner
+                html5QrCode = new Html5Qrcode("reader");
+                
+                // Listar câmeras disponíveis
+                const cameras = await Html5Qrcode.getCameras();
+                
+                if (!cameras || cameras.length === 0) {
+                    throw new Error('Nenhuma câmera encontrada');
+                }
+                
+                console.log('Câmeras disponíveis:', cameras);
+                
+                // Tentar usar a câmera traseira (última câmera normalmente)
+                let cameraId = cameras[cameras.length - 1].id;
+                
+                // Configuração otimizada para leitura de QR Code
+                const config = {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 },
+                    aspectRatio: 1.0,
+                    disableFlip: false
+                };
+                
+                // Iniciar o scanner
+                await html5QrCode.start(
+                    cameraId,
+                    config,
+                    onScanSuccess,
+                    onScanError
+                );
+                
+                // Atualizar interface
+                isScanning = true;
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'block';
+                status.textContent = '✅ Scanner ATIVO - Aponte para o QR Code';
+                status.style.background = 'rgba(76, 175, 80, 0.3)';
+                status.style.borderColor = '#4CAF50';
+                
+                console.log('Scanner iniciado com sucesso');
+                
+            } catch (error) {
+                console.error('Erro ao iniciar scanner:', error);
+                status.textContent = '❌ ERRO: ' + (error.message || 'Não foi possível acessar a câmera');
+                status.style.background = 'rgba(244, 67, 54, 0.3)';
+                status.style.borderColor = '#f44336';
+                
+                // Sugerir soluções
+                setTimeout(() => {
+                    status.innerHTML = '❌ Verifique se:<br>1) Você permitiu acesso à câmera<br>2) O navegador tem permissão<br>3) Nenhum app está usando a câmera';
+                }, 3000);
+            }
+        }
+        
+        // Callback quando QR Code é detectado
+        function onScanSuccess(decodedText, decodedResult) {
+            console.log('QR Code detectado:', decodedText);
+            
+            // Extrair código do QR (pode vir com URL)
+            let codigo = decodedText;
+            
+            // Se vier com URL, extrair só o código
+            if (codigo.includes('/v/')) {
+                codigo = codigo.split('/v/')[1].split('?')[0];
+            } else if (codigo.includes('/')) {
+                const parts = codigo.split('/');
+                codigo = parts[parts.length - 1];
+            }
+            
+            // Normalizar código
+            codigo = codigo.toUpperCase().trim();
+            
+            console.log('Código extraído:', codigo);
+            
+            // Validar código
+            if (codigo.length === 8) {
+                validarCodigo(codigo);
+                // Parar scanner após 2 segundos
+                setTimeout(() => stopScanning(), 2000);
+            } else {
+                mostrarResultado('invalid', '❌ CÓDIGO INVÁLIDO', 'Formato incorreto: ' + codigo);
+            }
+        }
+        
+        // Callback para erros de leitura (pode ser ignorado, é normal)
+        function onScanError(error) {
+            // Não fazer nada - erros são normais enquanto procura QR Code
+            // console.log('Procurando QR Code...', error);
+        }
+        
+        // Função para parar o scanner
+        async function stopScanning() {
+            if (html5QrCode && isScanning) {
+                try {
+                    await html5QrCode.stop();
+                    html5QrCode.clear();
+                    
+                    isScanning = false;
+                    document.getElementById('startBtn').style.display = 'block';
+                    document.getElementById('stopBtn').style.display = 'none';
+                    
+                    const status = document.getElementById('cameraStatus');
+                    status.textContent = '📷 Scanner parado - Toque para reiniciar';
+                    status.style.background = 'rgba(201, 163, 98, 0.15)';
+                    status.style.borderColor = 'rgba(201, 163, 98, 0.3)';
+                    
+                    console.log('Scanner parado');
+                    
+                } catch (error) {
+                    console.error('Erro ao parar scanner:', error);
+                }
+            }
+        }
+        
+        // Função para validar código manual
+        function validarCodigoManual() {
+            const input = document.getElementById('codigoInput');
+            const codigo = input.value.toUpperCase().trim();
+            
+            if (codigo.length !== 8) {
+                mostrarResultado('invalid', '❌ CÓDIGO INVÁLIDO', 'O código deve ter exatamente 8 caracteres');
+                navigator.vibrate && navigator.vibrate([100, 50, 100]);
+                return;
+            }
+            
+            validarCodigo(codigo);
+            
+            // Limpar input após 2.5 segundos
+            setTimeout(() => {
+                input.value = '';
+                input.focus();
+            }, 2500);
+        }
+        
+        // Função principal de validação
+        function validarCodigo(codigo) {
+            console.log('Validando código:', codigo);
+            
+            const ingresso = ingressosDB[codigo];
+            
+            if (!ingresso) {
+                mostrarResultado('invalid', '❌ INGRESSO NÃO ENCONTRADO', 'Código: ' + codigo + ' não existe no sistema');
+                navigator.vibrate && navigator.vibrate([100, 50, 100, 50, 100]);
+                return;
+            }
+            
+            if (ingresso.usado) {
+                const hora = new Date().toLocaleTimeString('pt-BR');
+                const tipoMsg = ingresso.tipo === 'CORTESIA' ? ' (CORTESIA VIP 🎁)' : '';
+                mostrarResultado('used', '⚠️ JÁ VALIDADO', `Ingresso #${ingresso.numero}${tipoMsg} foi usado às ${hora}`);
+                navigator.vibrate && navigator.vibrate([200, 100, 200]);
+                return;
+            }
+            
+            // Marcar como usado
+            ingresso.usado = true;
+            stats.validados++;
+            stats.disponiveis--;
+            
+            // Atualizar estatísticas
+            atualizarEstatisticas();
+            
+            const hora = new Date().toLocaleTimeString('pt-BR');
+            const tipoMsg = ingresso.tipo === 'CORTESIA' ? ' (CORTESIA VIP 🎁)' : '';
+            mostrarResultado('valid', '✅ ENTRADA LIBERADA!', `Ingresso #${ingresso.numero}${tipoMsg} validado em ${hora}`);
+            
+            // Vibração de sucesso
+            navigator.vibrate && navigator.vibrate(200);
+        }
+        
+        // Função para mostrar resultado
+        function mostrarResultado(tipo, titulo, detalhes) {
+            const resultado = document.getElementById('resultado');
+            resultado.className = `result ${tipo}`;
+            
+            const icons = {
+                'valid': '✅',
+                'invalid': '❌',
+                'used': '⚠️'
+            };
+            
+            resultado.innerHTML = `
+                <div class="result-icon">${icons[tipo]}</div>
+                <div class="result-text">${titulo}</div>
+                <div style="font-size: 16px; margin-top: 10px;">${detalhes}</div>
+            `;
+            
+            // Scroll suave para o resultado
+            setTimeout(() => {
+                resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+        
+        // Função para atualizar estatísticas
+        function atualizarEstatisticas() {
+            document.getElementById('totalIngressos').textContent = stats.total;
+            document.getElementById('validados').textContent = stats.validados;
+            document.getElementById('disponiveis').textContent = stats.disponiveis;
+            
+            // Salvar no localStorage
+            try {
+                localStorage.setItem('stats_cahome', JSON.stringify(stats));
+                localStorage.setItem('ingressos_cahome', JSON.stringify(ingressosDB));
+                console.log('Estatísticas salvas:', stats);
+            } catch (e) {
+                console.error('Erro ao salvar estatísticas:', e);
+            }
+        }
+        
+        // Função para carregar estatísticas salvas
+        function carregarEstatisticas() {
+            try {
+                const statsSalvas = localStorage.getItem('stats_cahome');
+                const ingressosSalvos = localStorage.getItem('ingressos_cahome');
+                
+                if (statsSalvas) {
+                    const statsCarregadas = JSON.parse(statsSalvas);
+                    stats.validados = statsCarregadas.validados || 0;
+                    stats.disponiveis = stats.total - stats.validados;
+                    console.log('Estatísticas carregadas:', stats);
+                }
+                
+                if (ingressosSalvos) {
+                    const ingressosCarregados = JSON.parse(ingressosSalvos);
+                    Object.assign(ingressosDB, ingressosCarregados);
+                    console.log('Ingressos carregados do localStorage');
+                }
+                
+                atualizarEstatisticas();
+            } catch (e) {
+                console.error('Erro ao carregar dados:', e);
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('codigoInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                validarCodigoManual();
+            }
+        });
+        
+        // Prevenir zoom no iOS
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
+        });
+        
+        // Registrar Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Erro ao registrar Service Worker:', error);
+                    });
+            });
+        }
+        
+        // Prompt para instalar PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('PWA pode ser instalado');
+        });
+        
+        // Inicialização
+        window.addEventListener('load', () => {
+            console.log('Validador CA Home carregado');
+            carregarEstatisticas();
+            
+            // Verificar se html5-qrcode foi carregado
+            if (typeof Html5Qrcode === 'undefined') {
+                console.error('Biblioteca html5-qrcode não foi carregada!');
+                document.getElementById('cameraStatus').innerHTML = '❌ ERRO: Biblioteca QR não carregada<br>Recarregue a página';
+            } else {
+                console.log('Biblioteca html5-qrcode carregada com sucesso');
+            }
+        });
+        
+        // Parar scanner quando sair da página
+        window.addEventListener('beforeunload', () => {
+            if (isScanning) {
+                stopScanning();
+            }
+        });
+    </script>
+</body>
+</html>
